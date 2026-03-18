@@ -3,6 +3,7 @@ package ie.atu.ooplab5.service;
 import ie.atu.ooplab5.exception.ReservationConflictException;
 import ie.atu.ooplab5.exception.ReservationNotFoundException;
 import ie.atu.ooplab5.model.Reservation;
+import ie.atu.ooplab5.repository.ReservationRepo;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -13,14 +14,17 @@ import java.util.List;
 @Service
 public class ReservationService {
 
-    private List<Reservation> reservations = new ArrayList<>();
-    private long nextId = 1;
+    private List<Reservation> reservations;
+    private final ReservationRepo reservationRepo;
+
+    public ReservationService(ReservationRepo reservationRepo) {
+        this.reservationRepo = reservationRepo;
+    }
 
     /// Create
     public Reservation addReservation(Reservation reservation){
 
-        /// Assign id
-        reservation.setReservationId(nextId++);
+        reservations = reservationRepo.findAll();
 
         /// check for time conflicts
         for (Reservation existing : reservations) {
@@ -35,28 +39,19 @@ public class ReservationService {
 
                 /// overlap check
                 if (existingStart < newEnd && newStart < existingEnd) {
-                    ///Remove id
-                    reservation.setReservationId(nextId--);
                     throw new ReservationConflictException("Time Slot already booked");
                 }
             }
         }
-
-        reservations.add(reservation);
+        reservationRepo.save(reservation);
         return reservation;
     }
 
     public List<Reservation> getAllReservations() {
-        return reservations;
+        return reservationRepo.findAll();
     }
 
     public @Nullable Reservation getReservationById(Long id) {
-        for (Reservation reservation : reservations) {
-            if (reservation.getReservationId().equals(id)) {
-                return reservation;
-            }
-        }
-
-        throw new ReservationNotFoundException("Reservation not found");
+        return  reservationRepo.findById(id).orElseThrow(() -> new ReservationNotFoundException("Reservation not found"));
     }
 }

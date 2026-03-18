@@ -1,0 +1,3 @@
+2026-03-18 17:24:19.737222Z jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "SELECT * FROM RESERVATION RESERVATION_ID [*]1"; SQL statement:
+SELECT * FROM RESERVATION RESERVATION_ID 1 [42000-240]
